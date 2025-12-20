@@ -1,28 +1,21 @@
-// /expenses
-async function getExpenses() {
-  const res = await fetch('http://localhost:3000/api/expenses', {
-    cache: 'no-store', // always fresh
-  });
+'use client'; // easiest fix: make this a client component
+import { useEffect, useState } from 'react';
 
-  if (!res.ok) {
-    throw new Error('Failed to fetch expenses');
-  }
+export default function ExpensesPage() {
+  const [expenses, setExpenses] = useState([]);
 
-  return res.json();
-}
+  useEffect(() => {
+    fetch('/api/expenses')
+      .then(res => res.json())
+      .then(data => setExpenses(data.data));
+  }, []);
 
-export default async function ExpensesPage() {
-    const { data } = await getExpenses();
-    return (
-        <main style={{ padding: 20 }}>
-            <h1>All Expenses</h1>
-            <ul>
-                {data.map((expense: any) => (
-                    <li key={expense.id}>
-                        ${expense.amount} — {expense.category} ({expense.date})
-                    </li>
-                ))}
-            </ul>
-        </main>
+  return (
+    <div>
+      <h1>Expenses</h1>
+      {expenses.map((e: any) => (
+        <div key={e.id}>{e.category}: ${e.amount}</div>
+      ))}
+    </div>
   );
 }

@@ -1,16 +1,23 @@
 // app/api/expenses/route.ts
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-
+import { cookies } from 'next/headers';
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY! // server-side only
 );
 
 export async function GET() {
+    const cookieStore = cookies();
+    const tokenCookie = (await cookieStore).get('sb-access-token'); // returns Cookie | undefined
+    const token = tokenCookie?.value;
+    if (!token) return new Response('Unauthorized', { status: 401 });
+
+
   const { data, error } = await supabase
     .from('expenses')
     .select('*')
+    .eq('user_id', token)
     .order('date', { ascending: false });
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });

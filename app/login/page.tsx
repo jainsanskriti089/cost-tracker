@@ -1,21 +1,43 @@
 // /login
-
 'use client'
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 
 export default function LoginPage() {
+    const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [session, setSession] = useState<any>(null);
+// Check for existing session on mount
+  useEffect(() => {
+    const currentSession = supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session);
+      if (data.session) router.push('/expenses'); // redirect if already logged in
+    });
+
+    // Listen for auth state changes
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      if (session) router.push('/expenses'); // redirect after login
+    });
+
+    return () => listener.subscription.unsubscribe();
+  }, [router]);
 
   const handleLogin = async () => {
     const { data, error } = await supabase.auth.signInWithPassword({
       email,
       password,
     });
-    if (error) alert(error.message);
-    else alert('Logged in!');
+
+    if (error) {
+      alert(error.message);
+    } else if (data.session) {
+      setSession(data.session);
+      router.push('/expenses');
+    }
   };
 
   return (
@@ -25,14 +47,14 @@ export default function LoginPage() {
         type="email"
         placeholder="Email"
         value={email}
-        onChange={e => setEmail(e.target.value)}
+        onChange={(e) => setEmail(e.target.value)}
         className="w-full p-2 mb-2 border rounded"
       />
       <input
         type="password"
         placeholder="Password"
         value={password}
-        onChange={e => setPassword(e.target.value)}
+        onChange={(e) => setPassword(e.target.value)}
         className="w-full p-2 mb-2 border rounded"
       />
       <button
@@ -41,7 +63,6 @@ export default function LoginPage() {
       >
         Login
       </button>
-      <a href='/signup'>Click here if you don't have an account.</a>
     </div>
   );
 }
