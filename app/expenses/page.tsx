@@ -2,11 +2,12 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import AddExpenseForm from './expenseform'
 
 export default function ExpensesPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(true)
-  const [expenses, setExpenses] = useState([]);
+  const [expenses, setExpenses] = useState<any[]>([]);
 
   //protects /expenses
   useEffect(() => {
@@ -42,8 +43,19 @@ export default function ExpensesPage() {
 
       <h1>Expenses</h1>
       {expenses.map((e: any) => (
-        <div key={e.id}>{e.category}: ${e.amount}</div>
+        <div key={e.id}>
+          <div>{e.category}</div>
+          <div>${e.amount}</div>
+          {e.notes && (<div>{e.notes}</div>)}
+        </div>
       ))}
+
+      <AddExpenseForm
+        onAdd={(expenses) => 
+          setExpenses((prev) => [expenses, ...prev])
+        }
+      />
+
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// /login
+// /signup
 
 'use client'
 
@@ -8,16 +8,29 @@ import { supabase } from '@/lib/supabase';
 export default function LoginPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
     const [message, setMessage] = useState('')
     
-    const handleLogin = async () => {
+    const handleSignUp = async () => {
+        if (!email || !password || !confirmPassword){
+            setMessage('All fields are required!')
+            return
+        }
+
+        if (password !== confirmPassword){
+            setMessage('Passwords must match!')
+            return
+        }
+
         const { data, error } = await supabase.auth.signUp({
             email,
             password,
         });
         if (error) setMessage(error.message);
-        else {
-            setMessage(data.session ? 'Account created and logged in!' : 'Please check your email to confirm your account.')
+        else if (data.session) {
+            setMessage('Account created and logged in!')
+        } else {
+            setMessage('Please check your email for a confirmation link!')
         }
     };
     
@@ -39,8 +52,17 @@ export default function LoginPage() {
                 onChange={e => setPassword(e.target.value)}
                 className="w-full p-2 mb-2 border rounded"
             />
+
+            <input
+                type="password"
+                placeholder="Confirm Password"
+                value={confirmPassword}
+                onChange={e => setConfirmPassword(e.target.value)}
+                className="w-full p-2 mb-2 border rounded"
+            />
+
             <button
-                onClick={handleLogin}
+                onClick={handleSignUp}
                 className="w-full bg-blue-500 text-white p-2 rounded">
                     Create Account
             </button>

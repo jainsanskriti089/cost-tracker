@@ -63,6 +63,9 @@ export default function LoginPage() {
       >
         Login
       </button>
+      <a href="/signup">
+        No Account? Sign Up Here.
+      </a>
     </div>
   );
 }

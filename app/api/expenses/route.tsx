@@ -1,4 +1,5 @@
 // app/api/expenses/route.ts
+
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
@@ -8,29 +9,32 @@ const supabase = createClient(
 );
 
 export async function GET() {
-    const cookieStore = cookies();
-    const tokenCookie = (await cookieStore).get('sb-access-token'); // returns Cookie | undefined
-    const token = tokenCookie?.value;
-    if (!token) return new Response('Unauthorized', { status: 401 });
+    // const { data: sessionData } = await supabase.auth.getSession()
+    // console.log(sessionData.session)
+    // if (!sessionData.session) return new Response('Unauthorized', { status: 401 });
+
+    // const cookieStore = cookies();
+    // const tokenCookie = (await cookieStore).get('sb-access-token'); // returns Cookie | undefined
+    // const token = tokenCookie?.value;
+    // if (!token) return new Response('Unauthorized', { status: 401 });
 
 
-  const { data, error } = await supabase
-    .from('expenses')
-    .select('*')
-    .eq('user_id', token)
-    .order('date', { ascending: false });
+    const { data, error } = await supabase
+        .from('expenses')
+        .select('*')
+        .order('date', { ascending: false });
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ data });
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ data });
 }
 
 export async function POST(req: Request) {
-  const { amount, category, date, note } = await req.json();
+    const { amount, category, date, note } = await req.json();
 
-  const { error } = await supabase
-    .from('expenses')
-    .insert([{ amount, category, date, note }]);
+    const { error } = await supabase
+        .from('expenses')
+        .insert([{ amount, category, date, note }]);
 
-  if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  return NextResponse.json({ success: true });
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    return NextResponse.json({ success: true });
 }
